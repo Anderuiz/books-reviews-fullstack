@@ -91,7 +91,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
@@ -213,6 +213,17 @@ const deleteReview = async (reviewId) => {
 }
 
 onMounted(loadData)
+const handleFocus = () => {
+  loadData()
+}
+
+onMounted(() => {
+  window.addEventListener('focus', handleFocus)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('focus', handleFocus)
+})
 </script>
 
 <style scoped>

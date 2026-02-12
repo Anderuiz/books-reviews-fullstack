@@ -1,13 +1,14 @@
 BOOKS & REVIEWS - FULLSTACK APPLICATION
 
-Aplicación fullstack desarrollada como prueba técnica utilizando:
+Aplicación Fullstack desarrollada como prueba técnica utilizando:
 
 - Backend: Symfony 6 + Doctrine ORM
-- Frontend: Vue 3 (Composition API)
+- Frontend Web: Vue 3 (Composition API)
+- Mobile: React Native + Expo Router
 - Base de datos: MySQL
 - Arquitectura: API RESTful desacoplada
 
-La aplicación permite gestionar libros y sus reseñas (reviews), incluyendo cálculo automático de promedio de calificaciones y total de reseñas por libro.
+La aplicación permite gestionar libros y sus reseñas (reviews), incluyendo cálculo automático de promedio de calificaciones y total de reseñas por libro, tanto en Web como en Mobile.
 
 
 ============================================================
@@ -20,17 +21,43 @@ GESTIÓN DE LIBROS
 - Obtener detalle de libro
 - Actualizar libro
 - Eliminar libro
-- Mostrar promedio de calificaciones
-- Mostrar total de reseñas asociadas
+- Mostrar promedio de calificaciones (average_rating)
+- Mostrar total de reseñas asociadas (reviewsCount)
+- Actualización automática del rating después de crear o eliminar reviews
 
 GESTIÓN DE REVIEWS
 - Crear review
-- Listar todas las reviews
+- Listar reviews por libro
 - Obtener review por ID
 - Eliminar review
 - Validación de rating (1–5)
 - Validación de comentario no vacío
 - Asociación obligatoria a un libro existente
+- Recalculo automático del promedio al agregar/eliminar
+- Refresco automático en Vue y React Native después de cambios
+
+
+============================================================
+FUNCIONALIDAD MOBILE (REACT NATIVE + EXPO)
+============================================================
+
+La aplicación móvil permite:
+
+- Listar libros
+- Ver detalle del libro
+- Visualizar promedio y cantidad de reviews
+- Crear review con validaciones
+- Eliminar review
+- Recalcular rating en tiempo real
+- Refrescar datos directamente desde el backend después de cada acción
+
+Validaciones en Mobile:
+- Comentario no vacío
+- Rating obligatorio
+- Rating numérico
+- Rating entre 1 y 5
+- Manejo de errores HTTP
+- Alertas de éxito y error
 
 
 ============================================================
@@ -49,9 +76,14 @@ api-books/
 │   ├── config/
 │   └── .env
 │
-└── frontend/                # Aplicación Vue 3
-    ├── src/
-    └── vite.config.js
+├── frontend/                # Aplicación Vue 3
+│   ├── src/
+│   └── vite.config.js
+│
+└── mobile/                  # React Native + Expo
+    ├── app/
+    ├── components/
+    └── package.json
 
 
 ============================================================
@@ -68,9 +100,14 @@ BACKEND
   - intl
   - mbstring
 
-FRONTEND
+FRONTEND (VUE)
 - Node.js 18+
 - npm o yarn
+
+MOBILE (REACT NATIVE)
+- Node.js 18+
+- Expo CLI
+- Android Studio o Expo Go
 
 
 ============================================================
@@ -114,7 +151,7 @@ http://localhost:8000
 
 
 ============================================================
-INSTALACIÓN FRONTEND
+INSTALACIÓN FRONTEND (VUE 3)
 ============================================================
 
 1. Ir a la carpeta frontend:
@@ -134,6 +171,29 @@ http://localhost:5173
 
 
 ============================================================
+INSTALACIÓN MOBILE (REACT NATIVE + EXPO)
+============================================================
+
+1. Ir a la carpeta mobile:
+
+cd mobile
+
+2. Instalar dependencias:
+
+npm install
+
+3. Ejecutar aplicación:
+
+npx expo start
+
+Para Android Emulator usar:
+http://10.0.2.2:8000
+
+Para dispositivo físico usar tu IP local:
+http://TU_IP_LOCAL:8000
+
+
+============================================================
 ENDPOINTS DE LA API
 ============================================================
 
@@ -150,7 +210,7 @@ Respuesta incluye:
 - reviewsCount
 
 GET /api/books/{id}
-Obtiene un libro por ID.
+Obtiene un libro por ID incluyendo promedio y total de reviews.
 
 POST /api/books
 Body:
@@ -169,16 +229,15 @@ Elimina un libro.
 
 REVIEWS
 
-GET /api/reviews
-Obtiene todas las reviews.
+GET /api/books/{id}/reviews
+Obtiene todas las reviews asociadas a un libro.
 
 GET /api/reviews/{id}
 Obtiene una review por ID.
 
-POST /api/reviews
+POST /api/books/{id}/reviews
 Body:
 {
-  "book_id": 1,
   "rating": 5,
   "comment": "Excelente libro"
 }
@@ -196,6 +255,7 @@ Elimina una review.
 LÓGICA TÉCNICA IMPLEMENTADA
 ============================================================
 
+BACKEND
 - Uso de QueryBuilder para cálculo de promedio y conteo
 - AVG(r.rating) para promedio
 - COUNT(r.id) para total de reviews
@@ -209,14 +269,25 @@ LÓGICA TÉCNICA IMPLEMENTADA
   - 201 Created
   - 400 Bad Request
   - 404 Not Found
-- Validaciones manuales en controladores
+
+FRONTEND WEB Y MOBILE
+- Refresco automático después de crear/eliminar
+- Validaciones en cliente
+- Manejo de errores HTTP
+- Render condicional cuando no hay reviews
+- Recalculo dinámico del rating
+- Manejo de estado con hooks (React)
+- Composition API (Vue)
 
 
 ============================================================
 CORS
 ============================================================
 
-Se utiliza nelmio/cors-bundle para permitir conexión desde el frontend Vue.
+Se utiliza nelmio/cors-bundle para permitir conexión desde:
+
+- Vue (localhost:5173)
+- Expo / Mobile
 
 Configurado en:
 config/packages/nelmio_cors.yaml
@@ -239,28 +310,10 @@ php bin/console doctrine:fixtures:load
 DECISIONES TÉCNICAS
 ============================================================
 
-- Separación clara entre BookController y ReviewController
-- Arquitectura RESTful desacoplada
-- Frontend completamente separado del backend
-- Validaciones explícitas
+- Arquitectura REST desacoplada
+- Backend independiente del frontend
+- Cliente Web y Mobile consumen la misma API
+- Validaciones en backend y frontend
+- Separación clara de responsabilidades
 - Código estructurado y mantenible
 
-
-============================================================
-POSIBLES MEJORAS FUTURAS
-============================================================
-
-- Autenticación JWT
-- Paginación
-- Filtros por autor o rating
-- Tests automatizados con PHPUnit
-- Documentación Swagger
-- Dockerización
-- CI/CD
-
-
-============================================================
-AUTOR
-============================================================
-
-Proyecto desarrollado como prueba técnica Fullstack.

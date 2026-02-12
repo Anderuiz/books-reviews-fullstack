@@ -1,0 +1,20 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Expo
+.expo/
+dist/
+
+# Symfony
+/vendor/
+/var/
+/.env.local
+/.env.*.local
+
+# Mac
+.DS_Store
+
+# Logs
+*.log
