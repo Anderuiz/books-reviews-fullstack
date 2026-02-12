@@ -1,5 +1,8 @@
 BOOKS & REVIEWS - FULLSTACK APPLICATION
 
+ENLACE VIDEO 
+https://youtu.be/VJLvmIUQazg
+
 Aplicación Fullstack desarrollada como prueba técnica utilizando:
 
 - Backend: Symfony 6 + Doctrine ORM
